@@ -76,9 +76,9 @@ audio.addEventListener("error", () => {
 
 function getPlaybackErrorMessage() {
   if (location.protocol === "https:") {
-    return "No se pudo reproducir la emisión. Comprueba tu conexión e inténtalo de nuevo, o prueba abrir la señal directamente.";
+    return "No se pudo reproducir el audio. Comprueba tu conexión o abre la lista de emisión para verificar el enlace.";
   }
-  return "No se pudo reproducir la emisión. Comprueba tu conexión o prueba abrirla directamente.";
+  return "No se pudo reproducir el audio. Comprueba tu conexión o abre la lista de emisión para verificar el enlace.";
 }
 
 volume.addEventListener("input", () => {

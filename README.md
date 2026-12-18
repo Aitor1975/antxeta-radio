@@ -16,4 +16,4 @@ Abre `http://localhost:8080` en el navegador. El botón inicia el audio después
 
 Publica los archivos en un hosting con HTTPS. HTTPS es necesario para la instalación PWA y para el service worker. En iPhone, abre la web en Safari y usa **Compartir → Añadir a pantalla de inicio**. En Android, usa **Instalar app** si aparece o el menú del navegador.
 
-El stream está configurado en `index.html` como `https://streaming.antxetamedia.eus:8443/antxeta1.m3u`. La app también ofrece un enlace para abrir la señal directamente en otra pestaña si el navegador no puede reproducirla integrada.
+La URL `https://streaming.antxetamedia.eus:8443/antxeta1.m3u` es una lista de reproducción M3U, no el audio MPEG que espera el elemento `<audio>`. El reproductor usa el mountpoint de audio `https://streaming.antxetamedia.eus:8443/antxeta1`; el enlace de error conserva la lista M3U como alternativa. Si el mountpoint de audio no responde, hay que pedir a Antxeta la URL directa de audio compatible (MP3/AAC) y confirmar que su certificado HTTPS es válido.
