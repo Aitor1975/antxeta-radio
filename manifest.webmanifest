@@ -1,0 +1,20 @@
+{
+  "name": "Antxeta Irratia",
+  "short_name": "Antxeta",
+  "description": "Escucha Antxeta Irratia en directo.",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#11131b",
+  "theme_color": "#11131b",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

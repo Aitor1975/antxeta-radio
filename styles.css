@@ -1,0 +1,251 @@
+:root {
+  color-scheme: dark;
+  font-family: "Avenir Next", "Segoe UI", sans-serif;
+  background: #11131b;
+  color: #f5f3f0;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  --muted: #9b9ba8;
+  --accent: #c9f36a;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  min-height: 100svh;
+  margin: 0;
+  background:
+    radial-gradient(ellipse at 50% 42%, rgba(114, 94, 139, .2), transparent 42%),
+    radial-gradient(ellipse at 50% 100%, rgba(30, 42, 48, .3), transparent 50%),
+    #11131b;
+}
+
+button, input { font: inherit; }
+button { color: inherit; }
+
+.player {
+  position: relative;
+  display: flex;
+  min-height: 100vh;
+  min-height: 100svh;
+  flex-direction: column;
+  align-items: center;
+  overflow: hidden;
+  padding: max(24px, env(safe-area-inset-top)) 24px max(20px, env(safe-area-inset-bottom));
+}
+
+.topbar, .footer {
+  z-index: 1;
+  display: flex;
+  width: min(100%, 560px);
+  align-items: center;
+  justify-content: space-between;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: #f4f2ee;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-decoration: none;
+}
+
+.brand-mark {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border-radius: 9px;
+  background: var(--accent);
+  color: #171a13;
+  font-family: "Avenir Next", "Segoe UI", sans-serif;
+  font-size: 19px;
+  letter-spacing: -.08em;
+}
+
+.brand-light { color: #aaa9b3; font-weight: 500; }
+
+.install-button {
+  padding: 9px 13px;
+  border: 1px solid rgba(255,255,255,.17);
+  border-radius: 999px;
+  background: rgba(255,255,255,.04);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.station {
+  display: flex;
+  width: min(100%, 420px);
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 30px 0;
+  text-align: center;
+}
+
+.artwork {
+  position: relative;
+  display: grid;
+  width: clamp(190px, 53vw, 244px);
+  aspect-ratio: 1;
+  place-items: center;
+  margin-bottom: 32px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(174,157,191,.2), rgba(71,61,83,.1) 54%, transparent 70%);
+}
+
+.artwork-ring {
+  position: absolute;
+  border: 1px solid rgba(218,208,225,.1);
+  border-radius: 50%;
+}
+
+.ring-one { inset: 9%; }
+.ring-two { inset: 19%; border-color: rgba(218,208,225,.14); }
+
+.artwork-core {
+  display: grid;
+  width: 45%;
+  aspect-ratio: 1;
+  place-items: center;
+  border: 1px solid rgba(255,255,255,.19);
+  border-radius: 30%;
+  background: linear-gradient(145deg, #82758d, #4b4659 70%);
+  box-shadow: 0 20px 70px rgba(0,0,0,.35), inset 0 1px rgba(255,255,255,.2);
+  color: #f8f3ec;
+  transform: rotate(-8deg);
+}
+
+.artwork-core span {
+  font-family: "Avenir Next", "Segoe UI", sans-serif;
+  font-size: clamp(44px, 13vw, 60px);
+  font-weight: 600;
+  letter-spacing: -.12em;
+  transform: rotate(8deg) translateX(-3px);
+}
+
+.equalizer {
+  position: absolute;
+  bottom: 11%;
+  display: flex;
+  height: 20px;
+  align-items: center;
+  gap: 4px;
+}
+
+.equalizer i {
+  width: 3px;
+  height: 5px;
+  border-radius: 3px;
+  background: var(--accent);
+  opacity: .8;
+}
+
+.equalizer i:nth-child(2), .equalizer i:nth-child(6) { height: 10px; }
+.equalizer i:nth-child(3), .equalizer i:nth-child(5) { height: 15px; }
+.equalizer i:nth-child(4) { height: 19px; }
+
+.playing .equalizer i { animation: bounce .7s ease-in-out infinite alternate; }
+.playing .equalizer i:nth-child(2n) { animation-delay: -.35s; }
+.playing .equalizer i:nth-child(3n) { animation-delay: -.5s; }
+@keyframes bounce { to { height: 4px; } }
+
+.eyebrow {
+  display: flex;
+  min-height: 15px;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  color: var(--accent);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+}
+
+.live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 12px currentColor;
+}
+
+h1 {
+  margin: 0;
+  font-family: "Avenir Next", "Segoe UI", sans-serif;
+  font-size: clamp(52px, 15vw, 72px);
+  font-weight: 600;
+  letter-spacing: -.075em;
+  line-height: .91;
+}
+
+.subtitle { margin: 15px 0 26px; color: var(--muted); font-size: 14px; }
+
+.play-button {
+  display: grid;
+  width: 70px;
+  height: 70px;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #191c14;
+  box-shadow: 0 0 0 9px rgba(201,243,106,.08), 0 12px 40px rgba(201,243,106,.14);
+  cursor: pointer;
+  transition: transform .18s ease, box-shadow .18s ease;
+}
+
+.play-button:hover { transform: scale(1.05); box-shadow: 0 0 0 12px rgba(201,243,106,.08), 0 12px 42px rgba(201,243,106,.19); }
+.play-button:active { transform: scale(.97); }
+.play-button:focus-visible, .install-button:focus-visible, input:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+.play-button svg { width: 25px; height: 25px; fill: currentColor; }
+.pause-icon { display: none; }
+.playing .play-icon { display: none; }
+.playing .pause-icon { display: block; }
+.play-hint { margin: 20px 0 0; color: #c5c3cb; font-size: 13px; }
+
+.volume {
+  display: flex;
+  width: min(100%, 210px);
+  align-items: center;
+  gap: 11px;
+  margin-top: 30px;
+  color: #adabb6;
+}
+
+.volume svg { width: 18px; height: 18px; fill: currentColor; }
+.volume input { width: 100%; height: 4px; accent-color: var(--accent); cursor: pointer; }
+.volume-value { width: 34px; color: var(--muted); font-size: 11px; text-align: right; }
+.error-message { max-width: 300px; margin: 18px 0 0; color: #ffb6a8; font-size: 13px; line-height: 1.5; }
+
+.footer {
+  justify-content: center;
+  gap: 12px;
+  color: #73737f;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: .12em;
+}
+
+.footer-divider { width: 3px; height: 3px; border-radius: 50%; background: var(--accent); }
+
+@media (max-height: 700px) {
+  .station { padding: 12px 0; }
+  .artwork { width: clamp(140px, 34vh, 190px); margin-bottom: 16px; }
+  .subtitle { margin: 10px 0 18px; }
+  .play-button { width: 62px; height: 62px; }
+  .volume { margin-top: 20px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
+}
