@@ -7,6 +7,7 @@ const liveDot = document.querySelector("#live-dot");
 const volume = document.querySelector("#volume");
 const volumeValue = document.querySelector("#volume-value");
 const errorMessage = document.querySelector("#error-message");
+const errorText = document.querySelector("#error-text");
 const installButton = document.querySelector("#install-button");
 let connectionTimer;
 let connectionFailed = false;
@@ -37,7 +38,7 @@ playButton.addEventListener("click", async () => {
     audio.pause();
     setPlaying(false);
     playHint.textContent = "Toca para volver a intentar";
-    errorMessage.textContent = "La conexión está tardando demasiado. Comprueba tu conexión e inténtalo de nuevo.";
+    errorText.textContent = getPlaybackErrorMessage();
     errorMessage.hidden = false;
   }, 15000);
 
@@ -48,7 +49,7 @@ playButton.addEventListener("click", async () => {
     connectionFailed = true;
     setPlaying(false);
     playHint.textContent = "Toca para volver a intentar";
-    errorMessage.textContent = "No se pudo conectar con la emisión. Comprueba tu conexión e inténtalo de nuevo.";
+    errorText.textContent = getPlaybackErrorMessage();
     errorMessage.hidden = false;
   }
 });
@@ -69,9 +70,16 @@ audio.addEventListener("error", () => {
   connectionFailed = true;
   setPlaying(false);
   playHint.textContent = "Toca para volver a intentar";
-  errorMessage.textContent = "La emisión no está disponible en este momento. Inténtalo de nuevo más tarde.";
+  errorText.textContent = getPlaybackErrorMessage();
   errorMessage.hidden = false;
 });
+
+function getPlaybackErrorMessage() {
+  if (location.protocol === "https:") {
+    return "La app se carga por HTTPS, pero la señal usa HTTP. El navegador puede bloquearla dentro de la página. Para escuchar aquí, Antxeta necesita ofrecer la señal por HTTPS o autorizar un proxy HTTPS; mientras tanto, prueba abrirla directamente.";
+  }
+  return "No se pudo reproducir la emisión. Comprueba tu conexión o prueba abrirla directamente.";
+}
 
 volume.addEventListener("input", () => {
   audio.volume = Number(volume.value);
