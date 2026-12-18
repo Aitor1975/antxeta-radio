@@ -93,70 +93,22 @@ button { color: inherit; }
 
 .artwork {
   position: relative;
-  display: grid;
-  width: clamp(190px, 53vw, 244px);
+  width: clamp(180px, 48vw, 220px);
   aspect-ratio: 1;
-  place-items: center;
   margin-bottom: 32px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(174,157,191,.2), rgba(71,61,83,.1) 54%, transparent 70%);
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,.18);
+  border-radius: 22px;
+  background: #fff;
+  box-shadow: 0 20px 70px rgba(0,0,0,.35);
 }
 
-.artwork-ring {
-  position: absolute;
-  border: 1px solid rgba(218,208,225,.1);
-  border-radius: 50%;
+.station-logo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
-
-.ring-one { inset: 9%; }
-.ring-two { inset: 19%; border-color: rgba(218,208,225,.14); }
-
-.artwork-core {
-  display: grid;
-  width: 45%;
-  aspect-ratio: 1;
-  place-items: center;
-  border: 1px solid rgba(255,255,255,.19);
-  border-radius: 30%;
-  background: linear-gradient(145deg, #82758d, #4b4659 70%);
-  box-shadow: 0 20px 70px rgba(0,0,0,.35), inset 0 1px rgba(255,255,255,.2);
-  color: #f8f3ec;
-  transform: rotate(-8deg);
-}
-
-.artwork-core span {
-  font-family: "Avenir Next", "Segoe UI", sans-serif;
-  font-size: clamp(44px, 13vw, 60px);
-  font-weight: 600;
-  letter-spacing: -.12em;
-  transform: rotate(8deg) translateX(-3px);
-}
-
-.equalizer {
-  position: absolute;
-  bottom: 11%;
-  display: flex;
-  height: 20px;
-  align-items: center;
-  gap: 4px;
-}
-
-.equalizer i {
-  width: 3px;
-  height: 5px;
-  border-radius: 3px;
-  background: var(--accent);
-  opacity: .8;
-}
-
-.equalizer i:nth-child(2), .equalizer i:nth-child(6) { height: 10px; }
-.equalizer i:nth-child(3), .equalizer i:nth-child(5) { height: 15px; }
-.equalizer i:nth-child(4) { height: 19px; }
-
-.playing .equalizer i { animation: bounce .7s ease-in-out infinite alternate; }
-.playing .equalizer i:nth-child(2n) { animation-delay: -.35s; }
-.playing .equalizer i:nth-child(3n) { animation-delay: -.5s; }
-@keyframes bounce { to { height: 4px; } }
 
 .eyebrow {
   display: flex;
@@ -240,7 +192,7 @@ h1 {
 
 @media (max-height: 700px) {
   .station { padding: 12px 0; }
-  .artwork { width: clamp(140px, 34vh, 190px); margin-bottom: 16px; }
+  .artwork { width: clamp(140px, 34vh, 180px); margin-bottom: 16px; }
   .subtitle { margin: 10px 0 18px; }
   .play-button { width: 62px; height: 62px; }
   .volume { margin-top: 20px; }
