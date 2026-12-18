@@ -76,7 +76,7 @@ audio.addEventListener("error", () => {
 
 function getPlaybackErrorMessage() {
   if (location.protocol === "https:") {
-    return "La app se carga por HTTPS, pero la señal usa HTTP. El navegador puede bloquearla dentro de la página. Para escuchar aquí, Antxeta necesita ofrecer la señal por HTTPS o autorizar un proxy HTTPS; mientras tanto, prueba abrirla directamente.";
+    return "No se pudo reproducir la emisión. Comprueba tu conexión e inténtalo de nuevo, o prueba abrir la señal directamente.";
   }
   return "No se pudo reproducir la emisión. Comprueba tu conexión o prueba abrirla directamente.";
 }
