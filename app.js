@@ -9,10 +9,19 @@ const volumeValue = document.querySelector("#volume-value");
 const errorMessage = document.querySelector("#error-message");
 const errorText = document.querySelector("#error-text");
 const installButton = document.querySelector("#install-button");
+const programTitle = document.querySelector("#program-title");
+const streamDetails = document.querySelector("#stream-details");
 let connectionTimer;
+let connectionInterval;
 let connectionFailed = false;
+let metadataInterval;
+let connectionStartedAt;
+const connectionTimeoutMs = 60000;
+const metadataRefreshMs = 30000;
+const metadataUrl = new URL("/status-json.xsl", audio.currentSrc || audio.querySelector("source").src);
 
 audio.volume = Number(volume.value);
+updateMediaSession("Antxeta Irratia en directo");
 
 function setPlaying(isPlaying) {
   player.classList.toggle("playing", isPlaying);
@@ -20,10 +29,14 @@ function setPlaying(isPlaying) {
   playHint.textContent = isPlaying ? "Estás escuchando Antxeta" : "Toca para escuchar";
   status.textContent = isPlaying ? "Emitiendo ahora" : "Radio local, en directo";
   liveDot.style.color = isPlaying ? "" : "#767681";
+  if ("mediaSession" in navigator) {
+    navigator.mediaSession.playbackState = isPlaying ? "playing" : "paused";
+  }
 }
 
 playButton.addEventListener("click", async () => {
   window.clearTimeout(connectionTimer);
+  window.clearInterval(connectionInterval);
   connectionFailed = false;
   errorMessage.hidden = true;
   if (!audio.paused) {
@@ -32,20 +45,27 @@ playButton.addEventListener("click", async () => {
   }
 
   playHint.textContent = "Conectando…";
+  connectionStartedAt = Date.now();
+  connectionInterval = window.setInterval(() => {
+    const elapsed = Math.floor((Date.now() - connectionStartedAt) / 1000);
+    playHint.textContent = `Conectando… ${elapsed} s`;
+  }, 1000);
   connectionTimer = window.setTimeout(() => {
     if (player.classList.contains("playing")) return;
+    window.clearInterval(connectionInterval);
     connectionFailed = true;
     audio.pause();
     setPlaying(false);
     playHint.textContent = "Toca para volver a intentar";
-    errorText.textContent = getPlaybackErrorMessage();
+    errorText.textContent = `La conexión supera ${connectionTimeoutMs / 1000} segundos. Comprueba tu conexión e inténtalo de nuevo, o abre la lista de emisión.`;
     errorMessage.hidden = false;
-  }, 15000);
+  }, connectionTimeoutMs);
 
   try {
     await audio.play();
   } catch (error) {
     window.clearTimeout(connectionTimer);
+    window.clearInterval(connectionInterval);
     connectionFailed = true;
     setPlaying(false);
     playHint.textContent = "Toca para volver a intentar";
@@ -56,17 +76,25 @@ playButton.addEventListener("click", async () => {
 
 audio.addEventListener("playing", () => {
   window.clearTimeout(connectionTimer);
+  window.clearInterval(connectionInterval);
   errorMessage.hidden = true;
   setPlaying(true);
+  status.textContent = "Emitiendo ahora";
+  playHint.textContent = "Estás escuchando Antxeta";
+  refreshStreamMetadata();
+  window.clearInterval(metadataInterval);
+  metadataInterval = window.setInterval(refreshStreamMetadata, metadataRefreshMs);
 });
 
 audio.addEventListener("pause", () => {
+  window.clearInterval(metadataInterval);
   setPlaying(false);
   if (connectionFailed) playHint.textContent = "Toca para volver a intentar";
 });
 
 audio.addEventListener("error", () => {
   window.clearTimeout(connectionTimer);
+  window.clearInterval(connectionInterval);
   connectionFailed = true;
   setPlaying(false);
   playHint.textContent = "Toca para volver a intentar";
@@ -74,11 +102,85 @@ audio.addEventListener("error", () => {
   errorMessage.hidden = false;
 });
 
-function getPlaybackErrorMessage() {
-  if (location.protocol === "https:") {
-    return "No se pudo reproducir el audio. Comprueba tu conexión o abre la lista de emisión para verificar el enlace.";
+audio.addEventListener("waiting", () => {
+  if (player.classList.contains("playing")) {
+    status.textContent = "Recuperando la señal…";
   }
+});
+
+function getPlaybackErrorMessage() {
   return "No se pudo reproducir el audio. Comprueba tu conexión o abre la lista de emisión para verificar el enlace.";
+}
+
+async function refreshStreamMetadata() {
+  const controller = new AbortController();
+  const timeout = window.setTimeout(() => controller.abort(), 5000);
+
+  try {
+    const response = await fetch(metadataUrl, {
+      cache: "no-store",
+      signal: controller.signal,
+    });
+    if (!response.ok) throw new Error(`Metadata endpoint returned ${response.status}`);
+
+    const payload = await response.json();
+    const sources = payload?.icestats?.source;
+    const sourceList = Array.isArray(sources) ? sources : sources ? [sources] : [];
+    const source = sourceList.find((item) =>
+      typeof item.listenurl === "string" && new URL(item.listenurl).pathname.includes("/antxeta1"),
+    ) || sourceList[0];
+
+    if (!source) throw new Error("No stream metadata was found");
+
+    const title = typeof source.title === "string" && source.title.trim()
+      ? source.title.trim()
+      : "Antxeta Irratia en directo";
+    programTitle.textContent = title;
+    updateMediaSession(title);
+
+    const details = [];
+    const bitrate = Number(source.bitrate);
+    const listeners = Number(source.listeners);
+    if (Number.isFinite(bitrate) && bitrate > 0) details.push(`${bitrate} kbps`);
+    if (Number.isFinite(listeners) && listeners >= 0) {
+      details.push(`${listeners} oyente${listeners === 1 ? "" : "s"}`);
+    }
+    streamDetails.textContent = details.length
+      ? `En directo · ${details.join(" · ")}`
+      : "Emisión en directo · metadatos disponibles";
+  } catch (error) {
+    programTitle.textContent = "Antxeta Irratia en directo";
+    streamDetails.textContent = "Emisión en directo · metadatos de programa no disponibles";
+    updateMediaSession("Antxeta Irratia en directo");
+  } finally {
+    window.clearTimeout(timeout);
+  }
+}
+
+function updateMediaSession(title) {
+  if (!("mediaSession" in navigator) || !("MediaMetadata" in window)) return;
+
+  navigator.mediaSession.metadata = new MediaMetadata({
+    title,
+    artist: "Antxeta Irratia",
+    album: "Radio en directo · 90.5 / 89.7 FM",
+    artwork: [{
+      src: new URL("./antxeta-logo.jpg", document.baseURI).href,
+      sizes: "385x385",
+      type: "image/jpeg",
+    }],
+  });
+
+  for (const [action, handler] of [
+    ["play", () => playButton.click()],
+    ["pause", () => audio.pause()],
+  ]) {
+    try {
+      navigator.mediaSession.setActionHandler(action, handler);
+    } catch (error) {
+      console.info(`La acción ${action} no está disponible en este dispositivo.`);
+    }
+  }
 }
 
 volume.addEventListener("input", () => {

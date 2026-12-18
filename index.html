@@ -4,11 +4,48 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#11131b">
-    <meta name="description" content="Escucha Antxeta Irratia en directo desde tu móvil.">
+    <meta name="application-name" content="Antxeta Irratia">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Antxeta">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="description" content="Escucha Antxeta Irratia en directo. Radio local del Bidasoa en 90.5 y 89.7 FM: Irun, Hondarribia y Hendaia.">
+    <meta name="keywords" content="Antxeta Irratia, radio, Bidasoa, Irun, Hondarribia, Hendaia, 90.5 FM, 89.7 FM">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="es_ES">
+    <meta property="og:site_name" content="Antxeta Irratia">
+    <meta property="og:title" content="Antxeta Irratia — En directo">
+    <meta property="og:description" content="Escucha Antxeta Irratia en directo desde el móvil. 90.5 y 89.7 FM en Irun, Hondarribia y Hendaia.">
+    <meta property="og:url" content="https://aitor1975.github.io/antxeta-radio/">
+    <meta property="og:image" content="https://aitor1975.github.io/antxeta-radio/antxeta-logo.jpg">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Antxeta Irratia — En directo">
+    <meta name="twitter:description" content="Escucha Antxeta Irratia en directo: 90.5 y 89.7 FM.">
+    <meta name="twitter:image" content="https://aitor1975.github.io/antxeta-radio/antxeta-logo.jpg">
     <link rel="manifest" href="./manifest.webmanifest">
     <link rel="icon" href="./antxeta-logo.jpg" type="image/jpeg">
+    <link rel="apple-touch-icon" href="./antxeta-logo.jpg">
+    <link rel="canonical" href="https://aitor1975.github.io/antxeta-radio/">
     <link rel="stylesheet" href="./styles.css">
     <title>Antxeta Irratia — En directo</title>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "RadioBroadcastService",
+        "name": "Antxeta Irratia",
+        "description": "Radio local del Bidasoa. Emisión en directo en 90.5 y 89.7 FM.",
+        "broadcastDisplayName": "Antxeta Irratia",
+        "url": "https://aitor1975.github.io/antxeta-radio/",
+        "logo": "https://aitor1975.github.io/antxeta-radio/antxeta-logo.jpg",
+        "image": "https://aitor1975.github.io/antxeta-radio/antxeta-logo.jpg",
+        "broadcastTimezone": "Europe/Madrid",
+        "areaServed": [
+          {"@type": "City", "name": "Irun"},
+          {"@type": "City", "name": "Hondarribia"},
+          {"@type": "City", "name": "Hendaia"}
+        ],
+        "broadcastFrequency": ["90.5 FM", "89.7 FM"]
+      }
+    </script>
   </head>
   <body>
     <main class="player">
@@ -28,6 +65,15 @@
         <p class="eyebrow"><span class="live-dot" id="live-dot"></span><span id="status">Radio local, en directo</span></p>
         <h1 id="station-title">Antxeta<br>Irratia</h1>
         <p class="subtitle">La radio de la comarca del Bidasoa</p>
+        <div class="station-facts" aria-label="Frecuencias FM y zonas de emisión">
+          <strong>90.5 <span>·</span> 89.7 FM</strong>
+          <span>Irun · Hondarribia · Hendaia</span>
+        </div>
+        <section class="now-playing" aria-label="Información de la emisión" aria-live="polite">
+          <span class="now-playing-label">EN ANTENA</span>
+          <strong id="program-title">Antxeta Irratia en directo</strong>
+          <span id="stream-details">Emisión en directo</span>
+        </section>
 
         <button class="play-button" id="play-button" type="button" aria-label="Escuchar en directo">
           <svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.7c0-.8.9-1.3 1.6-.9l10.1 6.2a1.2 1.2 0 0 1 0 2L9.6 19.2c-.7.4-1.6-.1-1.6-.9V5.7Z"/></svg>
