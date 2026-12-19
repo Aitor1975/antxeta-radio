@@ -19,9 +19,13 @@ let connectionStartedAt;
 const connectionTimeoutMs = 60000;
 const metadataRefreshMs = 30000;
 const metadataUrl = new URL("/status-json.xsl", audio.currentSrc || audio.querySelector("source").src);
+const telegramPosts = document.querySelector("#telegram-posts");
+const telegramFeedUrl = "https://rsshub.app/telegram/channel/antxetairratia";
+const telegramChannelUrl = "https://t.me/antxetairratia";
 
 audio.volume = Number(volume.value);
 updateMediaSession("Antxeta Irratia en directo");
+loadTelegramPosts();
 
 function setPlaying(isPlaying) {
   player.classList.toggle("playing", isPlaying);
@@ -181,6 +185,98 @@ function updateMediaSession(title) {
       console.info(`La acción ${action} no está disponible en este dispositivo.`);
     }
   }
+}
+
+async function loadTelegramPosts() {
+  const controller = new AbortController();
+  const timeout = window.setTimeout(() => controller.abort(), 8000);
+
+  try {
+    const response = await fetch(telegramFeedUrl, {
+      headers: { Accept: "application/rss+xml, application/xml, text/xml" },
+      signal: controller.signal,
+      cache: "no-store",
+    });
+    if (!response.ok) throw new Error(`Telegram feed returned ${response.status}`);
+
+    const xmlText = await response.text();
+    const feed = new DOMParser().parseFromString(xmlText, "application/xml");
+    if (feed.querySelector("parsererror")) throw new Error("Telegram feed is not valid XML");
+
+    const entries = Array.from(feed.querySelectorAll("item, entry")).slice(0, 5);
+    if (entries.length === 0) throw new Error("Telegram channel has no public feed entries");
+
+    telegramPosts.replaceChildren(...entries.map(createTelegramPost));
+  } catch (error) {
+    const message = document.createElement("li");
+    message.className = "telegram-state";
+    message.textContent = "No se pudieron cargar ahora los titulares. Puedes leer las publicaciones directamente en Telegram.";
+    telegramPosts.replaceChildren(message);
+  } finally {
+    window.clearTimeout(timeout);
+  }
+}
+
+function createTelegramPost(entry) {
+  const fields = Array.from(entry.children);
+  const getField = (...names) => fields.find((field) => names.includes(field.localName.toLowerCase()));
+  const titleField = getField("title");
+  const descriptionField = getField("description", "encoded", "content", "summary");
+  const linkField = getField("link");
+  const dateField = getField("pubdate", "published", "updated", "date");
+  const title = getPlainText(titleField?.textContent || descriptionField?.textContent || "Publicación de Antxeta");
+  const description = getPlainText(descriptionField?.textContent || "");
+  const postLink = normalizeTelegramLink(linkField?.getAttribute("href") || linkField?.textContent);
+
+  const item = document.createElement("li");
+  item.className = "telegram-post";
+
+  const link = document.createElement("a");
+  link.href = postLink;
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  link.textContent = truncateText(title, 140);
+  item.append(link);
+
+  if (description && description !== title) {
+    const summary = document.createElement("p");
+    summary.textContent = truncateText(description, 240);
+    item.append(summary);
+  }
+
+  const parsedDate = dateField ? new Date(dateField.textContent.trim()) : null;
+  if (parsedDate && Number.isFinite(parsedDate.getTime())) {
+    const date = document.createElement("time");
+    date.dateTime = parsedDate.toISOString();
+    date.textContent = new Intl.DateTimeFormat("es-ES", {
+      day: "numeric",
+      month: "short",
+      hour: "2-digit",
+      minute: "2-digit",
+    }).format(parsedDate);
+    item.append(date);
+  }
+
+  return item;
+}
+
+function getPlainText(value) {
+  const documentFragment = new DOMParser().parseFromString(value, "text/html");
+  return (documentFragment.body.textContent || "").replace(/\s+/g, " ").trim();
+}
+
+function truncateText(value, limit) {
+  return value.length > limit ? `${value.slice(0, limit - 1).trimEnd()}…` : value;
+}
+
+function normalizeTelegramLink(value) {
+  try {
+    const url = new URL(value, telegramChannelUrl);
+    if (url.protocol === "https:" && ["t.me", "telegram.me"].includes(url.hostname)) return url.href;
+  } catch (error) {
+    console.info("No se pudo interpretar el enlace de una publicación de Telegram.");
+  }
+  return telegramChannelUrl;
 }
 
 volume.addEventListener("input", () => {
