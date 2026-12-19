@@ -194,6 +194,30 @@ h1 {
 
 .now-playing > span:last-child { color: var(--muted); font-size: 11px; }
 
+.official-link {
+  display: inline-flex;
+  min-height: 38px;
+  align-items: center;
+  gap: 8px;
+  margin: -10px 0 20px;
+  padding: 0 12px;
+  border: 1px solid rgba(255,255,255,.1);
+  border-radius: 999px;
+  color: #d7d5de;
+  font-size: 11px;
+  text-decoration: none;
+  transition: border-color .18s ease, color .18s ease, background .18s ease;
+}
+
+.official-link:hover {
+  border-color: rgba(201,243,106,.45);
+  background: rgba(201,243,106,.06);
+  color: var(--accent);
+}
+
+.official-link:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.official-link svg { width: 14px; height: 14px; fill: currentColor; }
+
 .play-button {
   display: grid;
   width: 70px;
@@ -250,6 +274,7 @@ h1 {
   .subtitle { margin: 10px 0 18px; }
   .station-facts { margin-bottom: 12px; }
   .now-playing { min-height: 52px; margin-bottom: 16px; padding: 7px 12px; }
+  .official-link { margin-bottom: 14px; }
   .play-button { width: 62px; height: 62px; }
   .volume { margin-top: 20px; }
 }
