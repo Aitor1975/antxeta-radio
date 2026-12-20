@@ -17,6 +17,7 @@ body {
   min-height: 100vh;
   min-height: 100svh;
   margin: 0;
+  padding-bottom: 104px;
   background:
     radial-gradient(ellipse at 50% 42%, rgba(114, 94, 139, .2), transparent 42%),
     radial-gradient(ellipse at 50% 100%, rgba(30, 42, 48, .3), transparent 50%),
@@ -29,18 +30,22 @@ button { color: inherit; }
 .player {
   position: relative;
   display: flex;
+  width: min(100%, 900px);
   min-height: 100vh;
   min-height: 100svh;
   flex-direction: column;
-  align-items: center;
-  overflow: hidden;
+  align-items: stretch;
+  overflow: visible;
+  margin: 0 auto;
   padding: max(24px, env(safe-area-inset-top)) 24px max(20px, env(safe-area-inset-bottom));
 }
 
 .topbar, .footer {
   z-index: 1;
   display: flex;
-  width: min(100%, 560px);
+  width: min(100%, 760px);
+  margin-right: auto;
+  margin-left: auto;
   align-items: center;
   justify-content: space-between;
 }
@@ -83,10 +88,11 @@ button { color: inherit; }
 .station {
   display: flex;
   width: min(100%, 420px);
-  flex: 1;
+  flex: 0 0 auto;
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  align-self: center;
   padding: 30px 0;
   text-align: center;
 }
@@ -352,9 +358,343 @@ h1 {
 
 .telegram-state a { color: #9dc5ff; text-underline-offset: 3px; }
 
+.schedule-section,
+.local-agenda {
+  width: min(100%, 760px);
+  margin: 0 auto 34px;
+}
+
+.section-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.section-kicker {
+  color: var(--accent);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .16em;
+}
+
+.section-heading h2 {
+  margin: 5px 0 0;
+  font-family: "Avenir Next", "Segoe UI", sans-serif;
+  font-size: clamp(24px, 6vw, 32px);
+  font-weight: 600;
+  letter-spacing: -.055em;
+}
+
+.local-time,
+.agenda-area {
+  color: #aaa9b3;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.agenda-area {
+  padding: 6px 9px;
+  border: 1px solid rgba(255,255,255,.1);
+  border-radius: 999px;
+  font-size: 9px;
+  letter-spacing: .12em;
+}
+
+.on-air-card {
+  position: relative;
+  overflow: hidden;
+  padding: clamp(18px, 5vw, 26px);
+  border: 1px solid rgba(201,243,106,.2);
+  border-radius: 20px;
+  background:
+    radial-gradient(ellipse at 100% 0, rgba(201,243,106,.11), transparent 50%),
+    linear-gradient(135deg, rgba(201,243,106,.06), rgba(255,255,255,.025));
+}
+
+.on-air-card-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--accent);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .14em;
+}
+
+.on-air-pulse {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 12px rgba(201,243,106,.8);
+}
+
+.on-air-card h3 {
+  margin: 14px 0 4px;
+  font-family: "Avenir Next", "Segoe UI", sans-serif;
+  font-size: clamp(25px, 6vw, 36px);
+  font-weight: 600;
+  letter-spacing: -.055em;
+}
+
+.on-air-card > p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.next-programme {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 8px 12px;
+  margin-top: 20px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255,255,255,.1);
+}
+
+.next-programme > span {
+  color: #8d8c98;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .12em;
+}
+
+.next-programme strong {
+  overflow: hidden;
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.next-programme time {
+  color: var(--accent);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.schedule-day-tabs {
+  display: flex;
+  gap: 7px;
+  overflow-x: auto;
+  margin: 17px 0 10px;
+  padding: 2px 2px 7px;
+  scrollbar-width: thin;
+}
+
+.schedule-day {
+  position: relative;
+  flex: 0 0 auto;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid rgba(255,255,255,.09);
+  border-radius: 999px;
+  background: rgba(255,255,255,.025);
+  color: #aaa9b3;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.schedule-day[aria-pressed="true"] {
+  border-color: rgba(201,243,106,.48);
+  background: rgba(201,243,106,.1);
+  color: var(--accent);
+}
+
+.schedule-day[data-today="true"]::after {
+  position: absolute;
+  right: 7px;
+  bottom: 4px;
+  left: 7px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--accent);
+  content: "";
+}
+
+.schedule-day:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+.schedule-list {
+  display: grid;
+  gap: 0;
+  max-height: 330px;
+  overflow: auto;
+  margin: 0;
+  padding: 0;
+  border: 1px solid rgba(255,255,255,.08);
+  border-radius: 15px;
+  background: rgba(255,255,255,.02);
+  list-style: none;
+  scrollbar-color: #43434e transparent;
+  scrollbar-width: thin;
+}
+
+.schedule-item {
+  display: grid;
+  grid-template-columns: 58px minmax(0, 1fr) auto;
+  min-height: 42px;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px;
+  border-bottom: 1px solid rgba(255,255,255,.055);
+  color: #cfced5;
+  font-size: 12px;
+}
+
+.schedule-item:last-child { border-bottom: 0; }
+.schedule-item time { color: #9695a1; font-variant-numeric: tabular-nums; }
+.schedule-item-current { background: rgba(201,243,106,.07); color: #fff; }
+.schedule-item-current time { color: var(--accent); }
+
+.schedule-live-badge {
+  color: var(--accent);
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: .1em;
+}
+
+.schedule-note,
+.agenda-intro,
+.agenda-source-note {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.55;
+}
+
+.schedule-note { margin: 10px 2px 0; }
+.agenda-intro { margin: -4px 0 15px; }
+.agenda-source-note { margin: 12px 2px 0; }
+
+.municipal-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.municipal-card {
+  display: flex;
+  min-width: 0;
+  min-height: 212px;
+  flex-direction: column;
+  padding: 16px;
+  border: 1px solid rgba(255,255,255,.09);
+  border-radius: 17px;
+  background: linear-gradient(145deg, rgba(255,255,255,.05), rgba(255,255,255,.018));
+}
+
+.municipal-card-heading { display: flex; align-items: center; gap: 9px; }
+.municipal-card-heading h3 { margin: 0; font-size: 15px; font-weight: 600; }
+
+.municipal-pin {
+  width: 8px;
+  height: 8px;
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+  box-shadow: 0 0 10px rgba(201,243,106,.24);
+}
+
+.municipal-items {
+  display: grid;
+  flex: 1;
+  align-content: start;
+  gap: 0;
+  margin: 8px 0 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.municipal-items li {
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(255,255,255,.06);
+}
+
+.municipal-items li:last-child { border-bottom: 0; }
+.municipal-items a { color: #d7d5de; font-size: 11px; line-height: 1.4; text-decoration: none; }
+.municipal-items a:hover { color: var(--accent); }
+.municipal-items a:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.municipal-loading { color: #8f8e9a; font-size: 11px; line-height: 1.5; }
+
+.municipal-source {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255,255,255,.08);
+  color: #9dc5ff;
+  font-size: 10px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.municipal-source:hover { color: #d7e8ff; }
+.municipal-source:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+.persistent-player {
+  position: fixed;
+  z-index: 10;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  padding: 10px max(18px, calc((100vw - 820px) / 2)) max(10px, env(safe-area-inset-bottom));
+  border-top: 1px solid rgba(255,255,255,.11);
+  background: rgba(18,19,27,.94);
+  box-shadow: 0 -12px 36px rgba(0,0,0,.24);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+}
+
+.persistent-player-inner {
+  display: grid;
+  width: min(100%, 820px);
+  grid-template-columns: 44px minmax(0, 1fr) 50px minmax(110px, 170px);
+  align-items: center;
+  gap: 13px;
+  margin: 0 auto;
+}
+
+.dock-logo { width: 44px; height: 44px; border-radius: 10px; object-fit: cover; }
+.dock-information { display: grid; min-width: 0; gap: 3px; }
+
+.dock-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--accent);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+
+.dock-status .live-dot { width: 6px; height: 6px; }
+.dock-information > strong { overflow: hidden; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.dock-information > span:last-child { color: var(--muted); font-size: 10px; }
+
+.persistent-player .play-button {
+  width: 48px;
+  height: 48px;
+  box-shadow: 0 0 0 5px rgba(201,243,106,.07), 0 7px 22px rgba(201,243,106,.12);
+}
+
+.persistent-player .play-button svg { width: 20px; height: 20px; }
+
+.persistent-player .volume {
+  width: auto;
+  margin: 0;
+  gap: 8px;
+}
+
+.persistent-player .volume svg { flex: 0 0 17px; }
+.persistent-player .volume input { min-width: 0; }
+.persistent-player .volume-value { width: 30px; }
+
 .footer {
   justify-content: center;
   gap: 12px;
+  margin-bottom: 8px;
   color: #73737f;
   font-size: 9px;
   font-weight: 600;
@@ -364,7 +704,7 @@ h1 {
 .footer-divider { width: 3px; height: 3px; border-radius: 50%; background: var(--accent); }
 
 @media (max-height: 700px) {
-  .station { padding: 12px 0; }
+  .station { padding: 12px 0 24px; }
   .artwork { width: clamp(140px, 34vh, 180px); margin-bottom: 16px; }
   .subtitle { margin: 10px 0 18px; }
   .station-facts { margin-bottom: 12px; }
@@ -374,9 +714,29 @@ h1 {
   .volume { margin-top: 20px; }
 }
 
+@media (max-width: 620px) {
+  body { padding-bottom: 104px; }
+  .player { padding-right: 18px; padding-left: 18px; }
+  .municipal-grid { grid-template-columns: 1fr; }
+  .municipal-card { min-height: 0; }
+  .persistent-player { padding-right: 14px; padding-left: 14px; }
+  .persistent-player-inner {
+    grid-template-columns: 42px minmax(0, 1fr) 48px;
+    gap: 7px 11px;
+  }
+  .dock-logo { grid-row: 1 / span 2; width: 42px; height: 42px; }
+  .dock-information { align-self: end; }
+  .persistent-player .play-button { grid-column: 3; grid-row: 1; width: 46px; height: 46px; }
+  .persistent-player .volume { grid-column: 2 / 4; grid-row: 2; width: 100%; }
+  .persistent-player .volume svg { width: 15px; }
+}
+
 @media (max-width: 380px) {
   .telegram-section { padding: 15px; }
   .telegram-heading h2 { font-size: 16px; }
+  .schedule-item { grid-template-columns: 48px minmax(0, 1fr) auto; padding-right: 10px; padding-left: 10px; }
+  .next-programme { grid-template-columns: auto minmax(0, 1fr); }
+  .next-programme time { grid-column: 2; }
 }
 
 @media (prefers-reduced-motion: reduce) {

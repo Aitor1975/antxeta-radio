@@ -8,18 +8,18 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="Antxeta">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="description" content="Escucha Antxeta Irratia en directo. Radio local del Bidasoa en 90.5 y 89.7 FM: Irun, Hondarribia y Hendaia.">
+    <meta name="description" content="Escucha Antxeta Irratia en directo, consulta Orain Antxeta Irratian y descubre la agenda local del Bidasoa. 90.5 y 89.7 FM.">
     <meta name="keywords" content="Antxeta Irratia, radio, Bidasoa, Irun, Hondarribia, Hendaia, 90.5 FM, 89.7 FM">
     <meta property="og:type" content="website">
     <meta property="og:locale" content="es_ES">
     <meta property="og:site_name" content="Antxeta Irratia">
     <meta property="og:title" content="Antxeta Irratia — En directo">
-    <meta property="og:description" content="Escucha Antxeta Irratia en directo desde el móvil. 90.5 y 89.7 FM en Irun, Hondarribia y Hendaia.">
+    <meta property="og:description" content="Radio en directo, programación Orain Antxeta Irratian y agenda local de Irun, Hondarribia y Hendaia.">
     <meta property="og:url" content="https://aitor1975.github.io/antxeta-radio/">
     <meta property="og:image" content="https://aitor1975.github.io/antxeta-radio/antxeta-logo.jpg">
     <meta name="twitter:card" content="summary">
     <meta name="twitter:title" content="Antxeta Irratia — En directo">
-    <meta name="twitter:description" content="Escucha Antxeta Irratia en directo: 90.5 y 89.7 FM.">
+    <meta name="twitter:description" content="Radio en directo, programación y actualidad local del Bidasoa.">
     <meta name="twitter:image" content="https://aitor1975.github.io/antxeta-radio/antxeta-logo.jpg">
     <link rel="manifest" href="./manifest.webmanifest">
     <link rel="icon" href="./antxeta-logo.jpg" type="image/jpeg">
@@ -63,7 +63,7 @@
           <img class="station-logo" src="./antxeta-logo.jpg" alt="Antxeta Irratia · 90.5 / 89.7">
         </div>
 
-        <p class="eyebrow"><span class="live-dot" id="live-dot"></span><span id="status">Radio local, en directo</span></p>
+        <p class="eyebrow"><span class="live-dot"></span><span>RADIO LOCAL · EN DIRECTO</span></p>
         <h1 id="station-title">Antxeta<br>Irratia</h1>
         <p class="subtitle">La radio de la comarca del Bidasoa</p>
         <div class="station-facts" aria-label="Frecuencias FM y zonas de emisión">
@@ -80,21 +80,65 @@
           <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M11 3h6v6h-2V6.4l-7.3 7.3-1.4-1.4L13.6 5H11V3ZM5 5h4v2H5v8h8v-4h2v6H3V5h2Z"/></svg>
         </a>
 
-        <button class="play-button" id="play-button" type="button" aria-label="Escuchar en directo">
-          <svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.7c0-.8.9-1.3 1.6-.9l10.1 6.2a1.2 1.2 0 0 1 0 2L9.6 19.2c-.7.4-1.6-.1-1.6-.9V5.7Z"/></svg>
-          <svg class="pause-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 5.5h2.8v13H7.5zm6.2 0h2.8v13h-2.8z"/></svg>
-        </button>
-        <p class="play-hint" id="play-hint">Toca para escuchar</p>
-
-        <div class="volume">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3Zm12.5 3a3.5 3.5 0 0 0-2-3.16v6.31a3.5 3.5 0 0 0 2-3.15ZM13.5 3.23v2.06a7 7 0 0 1 0 13.42v2.06a9 9 0 0 0 0-17.54Z"/></svg>
-          <input id="volume" type="range" min="0" max="1" step="0.01" value="0.8" aria-label="Volumen">
-          <span class="volume-value" id="volume-value">80%</span>
-        </div>
         <div class="error-message" id="error-message" role="status" hidden>
           <p id="error-text"></p>
           <a id="direct-stream-link" href="https://streaming.antxetamedia.eus:8443/antxeta1.m3u" target="_blank" rel="noopener noreferrer">Abrir la lista de emisión</a>
         </div>
+      </section>
+
+      <section class="schedule-section" aria-labelledby="schedule-title">
+        <div class="section-heading">
+          <div>
+            <span class="section-kicker">PARRILLA 2026–2027</span>
+            <h2 id="schedule-title">Orain Antxeta Irratian</h2>
+          </div>
+          <span class="local-time" id="local-time"></span>
+        </div>
+        <article class="on-air-card" aria-live="polite">
+          <div class="on-air-card-top">
+            <span class="on-air-pulse"></span>
+            <span>AHORA · SEGÚN LA PARRILLA</span>
+          </div>
+          <h3 id="current-programme">Consultando la programación…</h3>
+          <p id="current-programme-time"></p>
+          <div class="next-programme">
+            <span>DESPUÉS</span>
+            <strong id="next-programme">—</strong>
+            <time id="next-programme-time"></time>
+          </div>
+        </article>
+        <div class="schedule-day-tabs" id="schedule-days" role="group" aria-label="Días de la programación"></div>
+        <ol class="schedule-list" id="schedule-list"></ol>
+        <p class="schedule-note">Las horas corresponden a la franja horaria de Euskal Herria. «IP» aparece desarrollado como Ipar Orratza. En espacios sin hora indicada, consulta la parrilla oficial.</p>
+      </section>
+
+      <section class="local-agenda" aria-labelledby="local-agenda-title">
+        <div class="section-heading">
+          <div>
+            <span class="section-kicker">ACTUALIDAD DE CERCANÍA</span>
+            <h2 id="local-agenda-title">Agenda del Bidasoa</h2>
+          </div>
+          <span class="agenda-area">3 HERRI</span>
+        </div>
+        <p class="agenda-intro">Agenda y actualidad desde las páginas oficiales de los ayuntamientos.</p>
+        <div class="municipal-grid" id="municipal-agenda">
+          <article class="municipal-card" data-municipality="irun">
+            <div class="municipal-card-heading"><span class="municipal-pin"></span><h3>Irun</h3></div>
+            <ul class="municipal-items" id="agenda-irun"><li class="municipal-loading">Cargando agenda oficial…</li></ul>
+            <a class="municipal-source" href="https://www.irun.org/es/agenda" target="_blank" rel="noopener noreferrer">Agenda oficial <span aria-hidden="true">↗</span></a>
+          </article>
+          <article class="municipal-card" data-municipality="hondarribia">
+            <div class="municipal-card-heading"><span class="municipal-pin"></span><h3>Hondarribia</h3></div>
+            <ul class="municipal-items" id="agenda-hondarribia"><li class="municipal-loading">Cargando agenda oficial…</li></ul>
+            <a class="municipal-source" href="https://www.hondarribia.eus/es/agenda" target="_blank" rel="noopener noreferrer">Agenda oficial <span aria-hidden="true">↗</span></a>
+          </article>
+          <article class="municipal-card" data-municipality="hendaia">
+            <div class="municipal-card-heading"><span class="municipal-pin"></span><h3>Hendaia · Hendaye</h3></div>
+            <ul class="municipal-items" id="agenda-hendaia"><li class="municipal-loading">Cargando agenda oficial…</li></ul>
+            <a class="municipal-source" href="https://www.hendaye.fr/fr/agenda/" target="_blank" rel="noopener noreferrer">Agenda oficial <span aria-hidden="true">↗</span></a>
+          </article>
+        </div>
+        <p class="agenda-source-note">Los titulares enlazan a su publicación original. Si un ayuntamiento no permite la lectura automática, su agenda oficial seguirá disponible en el enlace de cada tarjeta.</p>
       </section>
 
       <section class="telegram-section" aria-labelledby="telegram-title">
@@ -116,10 +160,30 @@
         <span>IRUN · HONDARRIBIA · HENDAIA</span>
       </footer>
 
+    </main>
+    <aside class="persistent-player" aria-label="Reproductor de Antxeta Irratia">
+      <div class="persistent-player-inner">
+        <img src="./antxeta-logo.jpg" alt="" class="dock-logo">
+        <div class="dock-information">
+          <span class="dock-status"><span class="live-dot" id="live-dot"></span><span id="status">Radio local, en directo</span></span>
+          <strong id="dock-title">Antxeta Irratia en directo</strong>
+          <span id="play-hint">Toca para escuchar</span>
+        </div>
+        <button class="play-button" id="play-button" type="button" aria-label="Escuchar en directo">
+          <svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.7c0-.8.9-1.3 1.6-.9l10.1 6.2a1.2 1.2 0 0 1 0 2L9.6 19.2c-.7.4-1.6-.1-1.6-.9V5.7Z"/></svg>
+          <svg class="pause-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 5.5h2.8v13H7.5zm6.2 0h2.8v13h-2.8z"/></svg>
+        </button>
+        <label class="volume" for="volume">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3Zm12.5 3a3.5 3.5 0 0 0-2-3.16v6.31a3.5 3.5 0 0 0 2-3.15ZM13.5 3.23v2.06a7 7 0 0 1 0 13.42v2.06a9 9 0 0 0 0-17.54Z"/></svg>
+          <input id="volume" type="range" min="0" max="1" step="0.01" value="0.8" aria-label="Volumen">
+          <span class="volume-value" id="volume-value">80%</span>
+        </label>
+      </div>
       <audio id="radio" preload="none" playsinline>
         <source src="https://streaming.antxetamedia.eus:8443/antxeta1" type="audio/mpeg">
       </audio>
-    </main>
+    </aside>
+    <script src="./schedule-data.js" defer></script>
     <script src="./app.js" defer></script>
   </body>
 </html>

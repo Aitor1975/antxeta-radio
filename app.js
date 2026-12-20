@@ -11,6 +11,15 @@ const errorText = document.querySelector("#error-text");
 const installButton = document.querySelector("#install-button");
 const programTitle = document.querySelector("#program-title");
 const streamDetails = document.querySelector("#stream-details");
+const dockTitle = document.querySelector("#dock-title");
+const scheduleData = window.ANTXETA_PROGRAMME;
+const scheduleDays = document.querySelector("#schedule-days");
+const scheduleList = document.querySelector("#schedule-list");
+const currentProgramme = document.querySelector("#current-programme");
+const currentProgrammeTime = document.querySelector("#current-programme-time");
+const nextProgramme = document.querySelector("#next-programme");
+const nextProgrammeTime = document.querySelector("#next-programme-time");
+const localTime = document.querySelector("#local-time");
 let connectionTimer;
 let connectionInterval;
 let connectionFailed = false;
@@ -22,10 +31,23 @@ const metadataUrl = new URL("/status-json.xsl", audio.currentSrc || audio.queryS
 const telegramPosts = document.querySelector("#telegram-posts");
 const telegramFeedUrl = "https://rsshub.app/telegram/channel/antxetairratia";
 const telegramChannelUrl = "https://t.me/antxetairratia";
+const municipalitySources = [
+  { id: "irun", name: "Irun", url: "https://www.irun.org/es/agenda", host: "irun.org" },
+  { id: "hondarribia", name: "Hondarribia", url: "https://www.hondarribia.eus/es/agenda", host: "hondarribia.eus" },
+  { id: "hendaia", name: "Hendaia · Hendaye", url: "https://www.hendaye.fr/fr/agenda/", host: "hendaye.fr" },
+];
+let selectedScheduleDay = getZonedDateParts(new Date()).day;
+let lastScheduleDay = selectedScheduleDay;
 
 audio.volume = Number(volume.value);
+setPlaying(false);
 updateMediaSession("Antxeta Irratia en directo");
 loadTelegramPosts();
+renderScheduleDays();
+updateNowOnAir();
+renderSchedule(selectedScheduleDay);
+loadMunicipalAgenda();
+window.setInterval(updateNowOnAir, 30000);
 
 function setPlaying(isPlaying) {
   player.classList.toggle("playing", isPlaying);
@@ -140,6 +162,7 @@ async function refreshStreamMetadata() {
       ? source.title.trim()
       : "Antxeta Irratia en directo";
     programTitle.textContent = title;
+      dockTitle.textContent = title;
     updateMediaSession(title);
 
     const details = [];
@@ -154,6 +177,7 @@ async function refreshStreamMetadata() {
       : "Emisión en directo · metadatos disponibles";
   } catch (error) {
     programTitle.textContent = "Antxeta Irratia en directo";
+    dockTitle.textContent = "Antxeta Irratia en directo";
     streamDetails.textContent = "Emisión en directo · metadatos de programa no disponibles";
     updateMediaSession("Antxeta Irratia en directo");
   } finally {
@@ -277,6 +301,196 @@ function normalizeTelegramLink(value) {
     console.info("No se pudo interpretar el enlace de una publicación de Telegram.");
   }
   return telegramChannelUrl;
+}
+
+function getZonedDateParts(date) {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: scheduleData.timezone,
+    weekday: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(date);
+  const values = Object.fromEntries(parts.map(({ type, value }) => [type, value]));
+  const dayIds = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+  return {
+    day: dayIds[values.weekday],
+    hour: Number(values.hour),
+    minute: Number(values.minute),
+  };
+}
+
+function getMinutesFromTime(time) {
+  const [hours, minutes] = time.split(":").map(Number);
+  return hours * 60 + minutes;
+}
+
+function renderScheduleDays() {
+  const today = getZonedDateParts(new Date()).day;
+  scheduleDays.replaceChildren(...scheduleData.days.map((day) => {
+    const button = document.createElement("button");
+    button.className = "schedule-day";
+    button.type = "button";
+    button.setAttribute("aria-pressed", String(day.id === selectedScheduleDay));
+    button.textContent = day.name;
+    if (day.id === today) button.dataset.today = "true";
+    button.addEventListener("click", () => {
+      selectedScheduleDay = day.id;
+      renderScheduleDays();
+      renderSchedule(selectedScheduleDay);
+    });
+    return button;
+  }));
+}
+
+function updateNowOnAir() {
+  const now = new Date();
+  const parts = getZonedDateParts(now);
+  const minuteNow = parts.hour * 60 + parts.minute;
+  const today = scheduleData.days.find((day) => day.id === parts.day);
+  if (parts.day !== lastScheduleDay) {
+    lastScheduleDay = parts.day;
+    selectedScheduleDay = parts.day;
+    renderScheduleDays();
+    renderSchedule(selectedScheduleDay);
+  }
+  const todayEvents = today.events
+    .map(([time, title], index) => ({ time, title, index, minutes: getMinutesFromTime(time) }))
+    .sort((a, b) => a.minutes - b.minutes || a.index - b.index);
+  const current = todayEvents.filter((event) => event.minutes <= minuteNow).at(-1);
+  const next = todayEvents.find((event) => event.minutes > minuteNow);
+
+  localTime.textContent = new Intl.DateTimeFormat("es-ES", {
+    timeZone: scheduleData.timezone,
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).format(now);
+
+  if (current) {
+    currentProgramme.textContent = current.title;
+    currentProgrammeTime.textContent = `Desde las ${current.time} · ${today.name}`;
+  } else {
+    currentProgramme.textContent = "Emisión fuera de la parrilla publicada";
+    currentProgrammeTime.textContent = `Hoy, ${today.name}`;
+  }
+
+  if (next) {
+    nextProgramme.textContent = next.title;
+    nextProgrammeTime.textContent = `Hoy · ${next.time}`;
+  } else {
+    const tomorrow = scheduleData.days[(parts.day + 1) % scheduleData.days.length];
+    nextProgramme.textContent = tomorrow.events[0][1];
+    nextProgrammeTime.textContent = `${tomorrow.name} · ${tomorrow.events[0][0]}`;
+  }
+
+  if (selectedScheduleDay === parts.day) updateScheduleCurrentHighlight(minuteNow);
+}
+
+function renderSchedule(dayId) {
+  const day = scheduleData.days.find((item) => item.id === dayId);
+  const currentDay = getZonedDateParts(new Date());
+  const isToday = currentDay.day === dayId;
+  const minuteNow = currentDay.hour * 60 + currentDay.minute;
+  const entries = day.events.map(([time, title], index) => ({ time, title, index }));
+
+  scheduleList.replaceChildren(...entries.map((entry) => {
+    const item = document.createElement("li");
+    item.className = "schedule-item";
+    item.dataset.start = entry.time;
+    const time = document.createElement("time");
+    time.textContent = entry.time;
+    const name = document.createElement("span");
+    name.textContent = entry.title;
+    item.append(time, name);
+
+    return item;
+  }));
+  if (isToday) updateScheduleCurrentHighlight(minuteNow);
+}
+
+function updateScheduleCurrentHighlight(minuteNow) {
+  const items = Array.from(scheduleList.children);
+  let currentItem;
+  for (const item of items) {
+    item.classList.remove("schedule-item-current");
+    item.removeAttribute("aria-current");
+    item.querySelector(".schedule-live-badge")?.remove();
+    if (getMinutesFromTime(item.dataset.start) <= minuteNow) currentItem = item;
+  }
+  if (!currentItem) return;
+  currentItem.classList.add("schedule-item-current");
+  currentItem.setAttribute("aria-current", "time");
+  const badge = document.createElement("span");
+  badge.className = "schedule-live-badge";
+  badge.textContent = "AHORA";
+  currentItem.append(badge);
+}
+
+async function loadMunicipalAgenda() {
+  await Promise.all(municipalitySources.map(loadMunicipalityAgenda));
+}
+
+async function loadMunicipalityAgenda(source) {
+  const list = document.querySelector(`#agenda-${source.id}`);
+  const controller = new AbortController();
+  const timeout = window.setTimeout(() => controller.abort(), 15000);
+
+  try {
+    const response = await fetch(`https://r.jina.ai/${source.url}`, {
+      signal: controller.signal,
+      cache: "no-store",
+    });
+    if (!response.ok) throw new Error(`Official agenda request returned ${response.status}`);
+    const markdown = await response.text();
+    const items = parseOfficialAgenda(markdown, source).slice(0, 3);
+
+    if (items.length === 0) throw new Error("No agenda entries were found");
+    list.replaceChildren(...items.map(({ title, url }) => {
+      const item = document.createElement("li");
+      const link = document.createElement("a");
+      link.href = url;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.textContent = title;
+      item.append(link);
+      return item;
+    }));
+  } catch (error) {
+    const item = document.createElement("li");
+    item.className = "municipal-loading";
+    item.textContent = "Consulta la agenda en la web municipal.";
+    list.replaceChildren(item);
+  } finally {
+    window.clearTimeout(timeout);
+  }
+}
+
+function parseOfficialAgenda(markdown, source) {
+  const ignoredTitles = new Set([
+    "agenda", "inicio", "home", "leer más", "más información", "ver más",
+    "accesibilidad", "contacto", "cookies", "política de privacidad",
+  ]);
+  const candidates = [];
+  const links = markdown.matchAll(/\[([^\]]{4,180})\]\((https?:\/\/[^)\s]+)\)/g);
+
+  for (const [, rawTitle, rawUrl] of links) {
+    try {
+      const url = new URL(rawUrl);
+      if (url.hostname !== source.host && url.hostname !== `www.${source.host}`) continue;
+      const path = url.pathname.toLocaleLowerCase("es");
+      const isAgendaItem = /agenda|event|evento|actualite|actualidad|noticia|news|manifestation/.test(path)
+        || (path === new URL(source.url).pathname && url.search.length > 0);
+      if (!isAgendaItem) continue;
+      const title = getPlainText(rawTitle);
+      if (!title || ignoredTitles.has(title.toLocaleLowerCase("es"))) continue;
+      if (candidates.some((candidate) => candidate.url === url.href)) continue;
+      candidates.push({ title: truncateText(title, 110), url: url.href });
+    } catch (error) {
+      continue;
+    }
+  }
+  return candidates;
 }
 
 volume.addEventListener("input", () => {
