@@ -358,8 +358,7 @@ h1 {
 
 .telegram-state a { color: #9dc5ff; text-underline-offset: 3px; }
 
-.schedule-section,
-.local-agenda {
+.schedule-section {
   width: min(100%, 760px);
   margin: 0 auto 34px;
 }
@@ -555,82 +554,13 @@ h1 {
   letter-spacing: .1em;
 }
 
-.schedule-note,
-.agenda-intro,
-.agenda-source-note {
+.schedule-note {
   color: var(--muted);
   font-size: 11px;
   line-height: 1.55;
 }
 
 .schedule-note { margin: 10px 2px 0; }
-.agenda-intro { margin: -4px 0 15px; }
-.agenda-source-note { margin: 12px 2px 0; }
-
-.municipal-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-}
-
-.municipal-card {
-  display: flex;
-  min-width: 0;
-  min-height: 212px;
-  flex-direction: column;
-  padding: 16px;
-  border: 1px solid rgba(255,255,255,.09);
-  border-radius: 17px;
-  background: linear-gradient(145deg, rgba(255,255,255,.05), rgba(255,255,255,.018));
-}
-
-.municipal-card-heading { display: flex; align-items: center; gap: 9px; }
-.municipal-card-heading h3 { margin: 0; font-size: 15px; font-weight: 600; }
-
-.municipal-pin {
-  width: 8px;
-  height: 8px;
-  border: 2px solid var(--accent);
-  border-radius: 50%;
-  box-shadow: 0 0 10px rgba(201,243,106,.24);
-}
-
-.municipal-items {
-  display: grid;
-  flex: 1;
-  align-content: start;
-  gap: 0;
-  margin: 8px 0 12px;
-  padding: 0;
-  list-style: none;
-}
-
-.municipal-items li {
-  padding: 10px 0;
-  border-bottom: 1px solid rgba(255,255,255,.06);
-}
-
-.municipal-items li:last-child { border-bottom: 0; }
-.municipal-items a { color: #d7d5de; font-size: 11px; line-height: 1.4; text-decoration: none; }
-.municipal-items a:hover { color: var(--accent); }
-.municipal-items a:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
-.municipal-loading { color: #8f8e9a; font-size: 11px; line-height: 1.5; }
-
-.municipal-source {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding-top: 10px;
-  border-top: 1px solid rgba(255,255,255,.08);
-  color: #9dc5ff;
-  font-size: 10px;
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.municipal-source:hover { color: #d7e8ff; }
-.municipal-source:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 
 .persistent-player {
   position: fixed;
@@ -717,8 +647,6 @@ h1 {
 @media (max-width: 620px) {
   body { padding-bottom: 104px; }
   .player { padding-right: 18px; padding-left: 18px; }
-  .municipal-grid { grid-template-columns: 1fr; }
-  .municipal-card { min-height: 0; }
   .persistent-player { padding-right: 14px; padding-left: 14px; }
   .persistent-player-inner {
     grid-template-columns: 42px minmax(0, 1fr) 48px;

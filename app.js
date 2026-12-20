@@ -31,11 +31,6 @@ const metadataUrl = new URL("/status-json.xsl", audio.currentSrc || audio.queryS
 const telegramPosts = document.querySelector("#telegram-posts");
 const telegramFeedUrl = "https://rsshub.app/telegram/channel/antxetairratia";
 const telegramChannelUrl = "https://t.me/antxetairratia";
-const municipalitySources = [
-  { id: "irun", name: "Irun", url: "https://www.irun.org/es/agenda", host: "irun.org" },
-  { id: "hondarribia", name: "Hondarribia", url: "https://www.hondarribia.eus/es/agenda", host: "hondarribia.eus" },
-  { id: "hendaia", name: "Hendaia · Hendaye", url: "https://www.hendaye.fr/fr/agenda/", host: "hendaye.fr" },
-];
 let selectedScheduleDay = getZonedDateParts(new Date()).day;
 let lastScheduleDay = selectedScheduleDay;
 
@@ -46,7 +41,6 @@ loadTelegramPosts();
 renderScheduleDays();
 updateNowOnAir();
 renderSchedule(selectedScheduleDay);
-loadMunicipalAgenda();
 window.setInterval(updateNowOnAir, 30000);
 
 function setPlaying(isPlaying) {
@@ -425,72 +419,6 @@ function updateScheduleCurrentHighlight(minuteNow) {
   badge.className = "schedule-live-badge";
   badge.textContent = "AHORA";
   currentItem.append(badge);
-}
-
-async function loadMunicipalAgenda() {
-  await Promise.all(municipalitySources.map(loadMunicipalityAgenda));
-}
-
-async function loadMunicipalityAgenda(source) {
-  const list = document.querySelector(`#agenda-${source.id}`);
-  const controller = new AbortController();
-  const timeout = window.setTimeout(() => controller.abort(), 15000);
-
-  try {
-    const response = await fetch(`https://r.jina.ai/${source.url}`, {
-      signal: controller.signal,
-      cache: "no-store",
-    });
-    if (!response.ok) throw new Error(`Official agenda request returned ${response.status}`);
-    const markdown = await response.text();
-    const items = parseOfficialAgenda(markdown, source).slice(0, 3);
-
-    if (items.length === 0) throw new Error("No agenda entries were found");
-    list.replaceChildren(...items.map(({ title, url }) => {
-      const item = document.createElement("li");
-      const link = document.createElement("a");
-      link.href = url;
-      link.target = "_blank";
-      link.rel = "noopener noreferrer";
-      link.textContent = title;
-      item.append(link);
-      return item;
-    }));
-  } catch (error) {
-    const item = document.createElement("li");
-    item.className = "municipal-loading";
-    item.textContent = "Consulta la agenda en la web municipal.";
-    list.replaceChildren(item);
-  } finally {
-    window.clearTimeout(timeout);
-  }
-}
-
-function parseOfficialAgenda(markdown, source) {
-  const ignoredTitles = new Set([
-    "agenda", "inicio", "home", "leer más", "más información", "ver más",
-    "accesibilidad", "contacto", "cookies", "política de privacidad",
-  ]);
-  const candidates = [];
-  const links = markdown.matchAll(/\[([^\]]{4,180})\]\((https?:\/\/[^)\s]+)\)/g);
-
-  for (const [, rawTitle, rawUrl] of links) {
-    try {
-      const url = new URL(rawUrl);
-      if (url.hostname !== source.host && url.hostname !== `www.${source.host}`) continue;
-      const path = url.pathname.toLocaleLowerCase("es");
-      const isAgendaItem = /agenda|event|evento|actualite|actualidad|noticia|news|manifestation/.test(path)
-        || (path === new URL(source.url).pathname && url.search.length > 0);
-      if (!isAgendaItem) continue;
-      const title = getPlainText(rawTitle);
-      if (!title || ignoredTitles.has(title.toLocaleLowerCase("es"))) continue;
-      if (candidates.some((candidate) => candidate.url === url.href)) continue;
-      candidates.push({ title: truncateText(title, 110), url: url.href });
-    } catch (error) {
-      continue;
-    }
-  }
-  return candidates;
 }
 
 volume.addEventListener("input", () => {

@@ -1,4 +1,4 @@
-const CACHE_NAME = "antxeta-radio-v12";
+const CACHE_NAME = "antxeta-radio-v13";
 const APP_FILES = ["./", "./index.html", "./styles.css", "./app.js", "./schedule-data.js", "./manifest.webmanifest", "./antxeta-logo.jpg"];
 
 self.addEventListener("install", (event) => {
