@@ -1,7 +1,7 @@
 {
   "name": "Antxeta Irratia",
   "short_name": "Antxeta",
-  "description": "Escucha Antxeta Irratia en directo, consulta la programación y la agenda local del Bidasoa.",
+  "description": "Escucha Antxeta Irratia en directo y consulta su programación.",
   "lang": "es",
   "start_url": "./",
   "scope": "./",

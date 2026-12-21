@@ -670,3 +670,263 @@ h1 {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
 }
+
+/* Refined station layout */
+:root {
+  --accent: #c9f36a;
+  --muted: #a4a5b2;
+  --surface: rgba(255,255,255,.035);
+  --surface-border: rgba(255,255,255,.09);
+}
+
+body {
+  background:
+    radial-gradient(ellipse at 50% 9%, rgba(108,124,158,.19), transparent 38rem),
+    radial-gradient(ellipse at 8% 52%, rgba(71,83,115,.1), transparent 32rem),
+    #101119;
+}
+
+.player { padding-right: clamp(18px, 4vw, 42px); padding-left: clamp(18px, 4vw, 42px); }
+
+.topbar {
+  min-height: 48px;
+  padding: 3px 0 15px;
+}
+
+.brand { gap: 12px; font-size: 11px; letter-spacing: .16em; }
+.brand-mark { width: 36px; height: 36px; border-radius: 12px; box-shadow: 0 5px 18px rgba(201,243,106,.16); }
+
+.install-button {
+  padding: 10px 15px;
+  border-color: rgba(255,255,255,.14);
+  background: rgba(255,255,255,.055);
+  color: #efeff4;
+  font-weight: 600;
+  transition: background .2s ease, border-color .2s ease, transform .2s ease;
+}
+
+.install-button:hover { transform: translateY(-1px); border-color: rgba(201,243,106,.4); background: rgba(201,243,106,.08); }
+
+.station {
+  display: grid;
+  width: min(100%, 760px);
+  grid-template-columns: minmax(160px, 220px) minmax(0, 1fr);
+  grid-template-areas:
+    "artwork eyebrow"
+    "artwork title"
+    "artwork subtitle"
+    "artwork facts"
+    "artwork now"
+    "artwork official"
+    "error error";
+  align-items: center;
+  justify-items: start;
+  column-gap: clamp(24px, 5vw, 52px);
+  align-self: center;
+  padding: clamp(24px, 4vw, 38px);
+  border: 1px solid rgba(255,255,255,.1);
+  border-radius: 28px;
+  background:
+    radial-gradient(ellipse at 0% 50%, rgba(113,131,164,.12), transparent 55%),
+    linear-gradient(140deg, rgba(255,255,255,.065), rgba(255,255,255,.025));
+  box-shadow: 0 24px 80px rgba(0,0,0,.2), inset 0 1px rgba(255,255,255,.045);
+  text-align: left;
+}
+
+.artwork {
+  grid-area: artwork;
+  width: 100%;
+  margin: 0;
+  border: 1px solid rgba(255,255,255,.2);
+  border-radius: 24px;
+  box-shadow: 0 24px 55px rgba(0,0,0,.32);
+  transform: rotate(-2deg);
+  transition: transform .35s ease;
+}
+
+.station:hover .artwork { transform: rotate(0) translateY(-2px); }
+
+.eyebrow {
+  grid-area: eyebrow;
+  min-height: 22px;
+  margin: 0 0 6px;
+  color: var(--accent);
+  font-size: 9px;
+  letter-spacing: .2em;
+}
+
+.eyebrow .live-dot { width: 6px; height: 6px; }
+
+.station h1 {
+  grid-area: title;
+  font-size: clamp(44px, 7vw, 64px);
+  letter-spacing: -.08em;
+  line-height: .9;
+  text-wrap: balance;
+}
+
+.subtitle {
+  grid-area: subtitle;
+  margin: 12px 0 16px;
+  color: #b0b0bc;
+  font-size: 13px;
+}
+
+.station-facts {
+  grid-area: facts;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin: 0 0 18px;
+  font-size: 10px;
+}
+
+.station-facts strong { font-size: 12px; }
+
+.now-playing {
+  grid-area: now;
+  width: min(100%, 380px);
+  min-height: 67px;
+  margin: 0 0 12px;
+  padding: 11px 14px;
+  border-color: rgba(201,243,106,.15);
+  border-radius: 14px;
+  background: linear-gradient(100deg, rgba(201,243,106,.055), rgba(255,255,255,.025));
+}
+
+.now-playing-label { font-size: 8px; letter-spacing: .18em; }
+.now-playing strong { font-size: 14px; }
+.now-playing > span:last-child { font-size: 10px; }
+
+.official-link {
+  grid-area: official;
+  min-height: 32px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: #aeb0bc;
+  font-size: 10px;
+}
+
+.official-link:hover { border: 0; background: none; }
+.error-message { grid-area: error; justify-self: center; }
+
+.schedule-section,
+.telegram-section {
+  width: min(100%, 760px);
+  margin-bottom: 32px;
+}
+
+.schedule-section { padding-top: 6px; }
+.section-heading { align-items: center; margin-bottom: 15px; }
+.section-kicker, .telegram-kicker { font-size: 8px; letter-spacing: .2em; }
+.section-heading h2 { font-size: clamp(23px, 5vw, 29px); }
+.local-time { padding: 7px 10px; border: 1px solid var(--surface-border); border-radius: 999px; background: var(--surface); font-size: 11px; }
+
+.on-air-card {
+  padding: clamp(19px, 4vw, 27px);
+  border-color: rgba(201,243,106,.2);
+  border-radius: 22px;
+  box-shadow: inset 0 1px rgba(255,255,255,.05), 0 16px 42px rgba(0,0,0,.12);
+}
+
+.on-air-card-top { font-size: 8px; letter-spacing: .19em; }
+.on-air-card h3 { margin-top: 15px; font-size: clamp(26px, 5vw, 36px); }
+.on-air-card > p { font-size: 11px; }
+.next-programme { margin-top: 18px; padding-top: 13px; }
+
+.schedule-day-tabs { gap: 6px; margin: 14px 0 9px; }
+.schedule-day { min-height: 34px; padding: 0 11px; font-size: 10px; transition: background .16s ease, border-color .16s ease, color .16s ease; }
+.schedule-day:hover { border-color: rgba(255,255,255,.22); color: #f5f3f0; }
+.schedule-list { max-height: 300px; border-color: var(--surface-border); border-radius: 17px; }
+.schedule-item { min-height: 40px; padding: 7px 15px; font-size: 11px; }
+.schedule-item-current { box-shadow: inset 3px 0 var(--accent); }
+.schedule-note { margin: 9px 3px 0; font-size: 10px; }
+
+.telegram-section {
+  padding: clamp(17px, 3vw, 23px);
+  border-color: var(--surface-border);
+  border-radius: 22px;
+  background:
+    radial-gradient(ellipse at 100% 0, rgba(83,142,225,.09), transparent 55%),
+    linear-gradient(145deg, rgba(255,255,255,.05), rgba(255,255,255,.02));
+}
+
+.telegram-heading { align-items: center; margin-bottom: 8px; }
+.telegram-heading h2 { font-size: 20px; }
+.telegram-channel-link { padding: 8px 11px; border: 1px solid rgba(141,185,255,.2); border-radius: 999px; background: rgba(141,185,255,.06); transition: background .18s ease; }
+.telegram-channel-link:hover { background: rgba(141,185,255,.12); }
+.telegram-post { padding: 14px 2px; }
+.telegram-post a { font-size: 12px; }
+.telegram-post p { max-width: 660px; font-size: 11px; }
+.telegram-post time { font-size: 9px; }
+.telegram-state { font-size: 11px; }
+
+.footer {
+  min-height: 36px;
+  margin-bottom: 10px;
+  color: #777985;
+  font-size: 8px;
+  letter-spacing: .16em;
+}
+
+.persistent-player {
+  border-top-color: rgba(255,255,255,.12);
+  background: rgba(15,16,23,.91);
+  box-shadow: 0 -12px 44px rgba(0,0,0,.3);
+}
+
+.dock-logo { border: 1px solid rgba(255,255,255,.12); }
+.dock-information > strong { font-size: 11px; }
+.persistent-player .play-button { transition: transform .16s ease, box-shadow .16s ease; }
+.persistent-player .play-button:hover { transform: scale(1.05); }
+
+@media (min-width: 760px) {
+  .player { padding-top: 28px; }
+  .station { margin-top: 24px; margin-bottom: 28px; }
+  .schedule-section { margin-bottom: 38px; }
+  .schedule-list { max-height: 350px; }
+}
+
+@media (max-width: 620px) {
+  body { padding-bottom: 112px; }
+  .player { padding-top: max(16px, env(safe-area-inset-top)); }
+  .topbar { padding-bottom: 12px; }
+  .station {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    padding: 22px 18px 20px;
+    border-radius: 24px;
+    text-align: center;
+  }
+  .artwork { width: clamp(142px, 43vw, 184px); margin-bottom: 22px; }
+  .eyebrow { margin-bottom: 8px; }
+  .station h1 { font-size: clamp(48px, 14vw, 62px); }
+  .subtitle { margin: 11px 0 21px; }
+  .station-facts { justify-content: center; margin-bottom: 17px; }
+  .now-playing { margin-bottom: 12px; text-align: left; }
+  .official-link { align-self: center; }
+  .error-message { text-align: center; }
+  .schedule-section { margin-top: 29px; }
+  .section-heading h2 { font-size: clamp(22px, 6vw, 27px); }
+  .schedule-day-tabs { margin-right: -18px; margin-left: -18px; padding-right: 18px; padding-left: 18px; }
+  .schedule-list { max-height: 280px; }
+  .telegram-section { margin-bottom: 24px; }
+  .persistent-player { padding-top: 9px; }
+}
+
+@media (max-width: 380px) {
+  .station { padding-right: 14px; padding-left: 14px; }
+  .artwork { margin-bottom: 18px; }
+  .station-facts { gap: 6px 10px; }
+  .on-air-card { padding: 17px; }
+  .schedule-day { padding: 0 9px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .station:hover .artwork,
+  .install-button:hover,
+  .persistent-player .play-button:hover { transform: none; }
+}
